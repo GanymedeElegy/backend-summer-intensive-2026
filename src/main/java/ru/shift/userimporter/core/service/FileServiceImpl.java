@@ -42,7 +42,8 @@ public class FileServiceImpl implements FileService {
     private FileResponse mapToResponseFile(File file) {
         return new FileResponse(
                 file.getId(),
-                file.getStatus()
+                file.getStatus(),
+                file.getFileStatistic()
         );
     }
 }

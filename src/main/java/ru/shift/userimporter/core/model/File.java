@@ -1,6 +1,7 @@
 package ru.shift.userimporter.core.model;
 
 import jakarta.persistence.Column;
+import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -24,17 +25,15 @@ public class File {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private long id;
-    @Column(name = "original_filename")
+    @Column(name = "original_filename", nullable = false)
     @NotBlank
     private String originalFilename;
-    @Column(name = "storage_path")
+    @Column(name = "storage_path", nullable = false)
     @NotBlank
     private String storagePath;
     @Enumerated(EnumType.STRING)
-    @Column(name = "status")
+    @Column(name = "status", nullable = false)
     private FileStatus status;
-    @Column(name = "inserted_rows")
-    private int insertedRows;
-    @Column(name = "updated_rows")
-    private int updatedRows;
+    @Embedded
+    private FileStatistic fileStatistic = new FileStatistic();
 }
