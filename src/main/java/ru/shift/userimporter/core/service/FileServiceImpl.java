@@ -1,6 +1,7 @@
 package ru.shift.userimporter.core.service;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -8,6 +9,8 @@ import ru.shift.userimporter.api.dto.ClientResponse;
 import ru.shift.userimporter.api.dto.DetailedFileStatistic;
 import ru.shift.userimporter.api.dto.FileIdResponse;
 import ru.shift.userimporter.api.dto.FileResponse;
+import ru.shift.userimporter.core.exception.FileNotFoundException;
+import ru.shift.userimporter.core.exception.InvalidFileStatusException;
 import ru.shift.userimporter.core.model.error.FileError;
 import ru.shift.userimporter.core.model.error.ProcessingError;
 import ru.shift.userimporter.core.model.file.File;
@@ -23,6 +26,7 @@ import java.util.List;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class FileServiceImpl implements FileService {
 
     private final FileRepository fileRepository;
@@ -55,12 +59,12 @@ public class FileServiceImpl implements FileService {
     @Transactional
     public void processFile(long id) {
         File file = fileRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("File not found: " + id)); // написать exception
+                .orElseThrow(() -> new FileNotFoundException(id));
         if (!Files.exists(Paths.get(file.getStoragePath()))) {
-            throw new RuntimeException("File not found in file storage: " + file.getStoragePath());
+            throw new FileNotFoundException(id);
         }
         if (file.getStatus() != FileStatus.NEW) {
-            throw new RuntimeException("File is already processed or in progress"); // добавить custom exception
+            throw new InvalidFileStatusException(id, file.getStatus().toString());
         }
         file.setStatus(FileStatus.IN_PROGRESS);
         fileRepository.save(file);
@@ -71,7 +75,7 @@ public class FileServiceImpl implements FileService {
     @Override
     public DetailedFileStatistic getDetailedFileStatistic(long id) {
         File file = fileRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("File not found: " + id));
+                .orElseThrow(() -> new FileNotFoundException(id));
 
         List<ProcessingError> errors = fileErrorRepository.findByFileId(id).stream()
                 .map(FileError::getProcessingError)
