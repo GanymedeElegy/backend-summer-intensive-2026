@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
+import ru.shift.userimporter.api.dto.DetailedFileStatistic;
 import ru.shift.userimporter.api.dto.FileIdResponse;
 import ru.shift.userimporter.api.dto.FileResponse;
 import ru.shift.userimporter.core.service.FileService;
@@ -41,5 +42,11 @@ public class FileController {
             @PathVariable long fileId) {
         fileService.processFile(fileId);
         return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/{fileId}/statistics")
+    private ResponseEntity<DetailedFileStatistic> getDetailedFileStatistic(
+            @PathVariable long fileId) {
+        return ResponseEntity.ok(fileService.getDetailedFileStatistic(fileId));
     }
 }

@@ -1,6 +1,7 @@
 package ru.shift.userimporter.core.service;
 
 import org.springframework.web.multipart.MultipartFile;
+import ru.shift.userimporter.api.dto.DetailedFileStatistic;
 import ru.shift.userimporter.api.dto.FileIdResponse;
 import ru.shift.userimporter.api.dto.FileResponse;
 
@@ -12,4 +13,6 @@ public interface FileService {
     List<FileResponse> getAllFiles();
 
     void processFile(long id);
+
+    DetailedFileStatistic getDetailedFileStatistic(long id);
 }

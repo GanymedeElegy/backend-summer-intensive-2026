@@ -4,10 +4,14 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
+import ru.shift.userimporter.api.dto.DetailedFileStatistic;
 import ru.shift.userimporter.api.dto.FileIdResponse;
 import ru.shift.userimporter.api.dto.FileResponse;
+import ru.shift.userimporter.core.model.error.FileError;
+import ru.shift.userimporter.core.model.error.ProcessingError;
 import ru.shift.userimporter.core.model.file.File;
 import ru.shift.userimporter.core.model.file.FileStatus;
+import ru.shift.userimporter.core.repository.FileErrorRepository;
 import ru.shift.userimporter.core.repository.FileRepository;
 
 import java.nio.file.Files;
@@ -21,6 +25,7 @@ public class FileServiceImpl implements FileService {
     private final FileRepository fileRepository;
     private final FileStorageService fileStorageService;
     private final FileProcessingService fileProcessingService;
+    private final FileErrorRepository fileErrorRepository;
 
     @Override
     @Transactional
@@ -57,6 +62,18 @@ public class FileServiceImpl implements FileService {
         fileRepository.save(file);
 
         fileProcessingService.processFileAsync(file.getId(), file.getStoragePath());
+    }
+
+    @Override
+    public DetailedFileStatistic getDetailedFileStatistic(long id) {
+        File file = fileRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("File not found: " + id));
+
+        List<ProcessingError> errors = fileErrorRepository.findByFileId(id).stream()
+                .map(FileError::getProcessingError)
+                .toList();
+
+        return new DetailedFileStatistic(file.getFileStatistic(), errors);
     }
 
     private FileResponse mapToResponseFile(File file) {
