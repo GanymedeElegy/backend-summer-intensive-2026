@@ -19,33 +19,33 @@ import java.util.List;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/api/v1/files")
+@RequestMapping("/api/v1")
 public class FileController {
 
     private final FileService fileService;
 
-    @PostMapping
+    @PostMapping("/files")
     public ResponseEntity<FileIdResponse> createFile(
             @RequestParam("file") MultipartFile file) {
         FileIdResponse createdFile = fileService.uploadAndGetId(file);
         return ResponseEntity.status(HttpStatus.CREATED).body(createdFile);
     }
 
-    @GetMapping("/statistics")
+    @GetMapping("/files/statistics")
     public ResponseEntity<List<FileResponse>> getAllFiles() {
         List<FileResponse> files = fileService.getAllFiles();
         return ResponseEntity.ok(files);
     }
 
-    @PostMapping("/{fileId}/processing")
+    @PostMapping("/files/{fileId}/processing")
     public ResponseEntity<Void> processFile(
             @PathVariable long fileId) {
         fileService.processFile(fileId);
         return ResponseEntity.noContent().build();
     }
 
-    @GetMapping("/{fileId}/statistics")
-    private ResponseEntity<DetailedFileStatistic> getDetailedFileStatistic(
+    @GetMapping("/files/{fileId}/statistics")
+    public ResponseEntity<DetailedFileStatistic> getDetailedFileStatistic(
             @PathVariable long fileId) {
         return ResponseEntity.ok(fileService.getDetailedFileStatistic(fileId));
     }
