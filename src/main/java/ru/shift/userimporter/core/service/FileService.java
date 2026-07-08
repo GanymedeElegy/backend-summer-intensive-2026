@@ -10,4 +10,6 @@ public interface FileService {
     FileIdResponse uploadAndGetId(MultipartFile file);
 
     List<FileResponse> getAllFiles();
+
+    void processFile(long id);
 }

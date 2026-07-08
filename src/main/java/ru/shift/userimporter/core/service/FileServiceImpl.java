@@ -6,10 +6,12 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 import ru.shift.userimporter.api.dto.FileIdResponse;
 import ru.shift.userimporter.api.dto.FileResponse;
-import ru.shift.userimporter.core.model.File;
-import ru.shift.userimporter.core.model.FileStatus;
+import ru.shift.userimporter.core.model.file.File;
+import ru.shift.userimporter.core.model.file.FileStatus;
 import ru.shift.userimporter.core.repository.FileRepository;
 
+import java.nio.file.Files;
+import java.nio.file.Paths;
 import java.util.List;
 
 @Service
@@ -18,6 +20,7 @@ public class FileServiceImpl implements FileService {
 
     private final FileRepository fileRepository;
     private final FileStorageService fileStorageService;
+    private final FileProcessingService fileProcessingService;
 
     @Override
     @Transactional
@@ -37,6 +40,23 @@ public class FileServiceImpl implements FileService {
         return files.stream()
                 .map(this::mapToResponseFile)
                 .toList();
+    }
+
+    @Override
+    @Transactional
+    public void processFile(long id) {
+        File file = fileRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("File not found: " + id)); // написать exception
+        if (!Files.exists(Paths.get(file.getStoragePath()))) {
+            throw new RuntimeException("File not found in file storage: " + file.getStoragePath());
+        }
+        if (file.getStatus() != FileStatus.NEW) {
+            throw new RuntimeException("File is already processed or in progress"); // добавить custom exception
+        }
+        file.setStatus(FileStatus.IN_PROGRESS);
+        fileRepository.save(file);
+
+        fileProcessingService.processFileAsync(file.getId(), file.getStoragePath());
     }
 
     private FileResponse mapToResponseFile(File file) {

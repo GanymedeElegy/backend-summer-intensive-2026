@@ -1,4 +1,4 @@
-package ru.shift.userimporter.core.model;
+package ru.shift.userimporter.core.model.file;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
