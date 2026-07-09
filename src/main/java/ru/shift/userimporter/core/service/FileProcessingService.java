@@ -35,7 +35,7 @@ public class FileProcessingService {
 
 
     @Async
-    void processFileAsync(long fileId, String filePath) {
+    public void processFileAsync(long fileId, String filePath) {
         int inserted = 0;
         int updated = 0;
         int errorsCount = 0;

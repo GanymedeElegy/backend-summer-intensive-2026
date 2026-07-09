@@ -12,9 +12,9 @@ import java.nio.file.StandardCopyOption;
 import java.util.UUID;
 
 @Service
-class FileStorageService {
+public class FileStorageService {
 
-    String storageFile(MultipartFile file) {
+    public String storageFile(MultipartFile file) {
         validateFile(file);
 
         String uploadDir = "uploads";
