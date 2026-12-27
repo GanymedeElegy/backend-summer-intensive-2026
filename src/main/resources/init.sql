@@ -41,7 +41,8 @@ CREATE TABLE uploaded_files
     status            VARCHAR(50)  NOT NULL DEFAULT 'NEW'
         CONSTRAINT chk_status_value CHECK (status IN ('NEW', 'IN_PROGRESS', 'DONE', 'FAILED')),
     inserted_rows     INTEGER,
-    updated_rows      INTEGER
+    updated_rows      INTEGER,
+    error_processed_lines_count INTEGER
 );
 
 COMMENT ON TABLE uploaded_files IS 'Таблица для хранения информации о загруженных файлах';
@@ -50,6 +51,7 @@ COMMENT ON COLUMN uploaded_files.storage_path IS 'Путь хранения фа
 COMMENT ON COLUMN uploaded_files.status IS 'Статус обработки файла';
 COMMENT ON COLUMN uploaded_files.inserted_rows IS 'Количество записей, успешно добавленных в базу клиентов';
 COMMENT ON COLUMN uploaded_files.updated_rows IS 'Количество записей, успешно обновлённых в базе клиентов';
+COMMENT ON COLUMN uploaded_files.error_processed_lines_count IS 'Количество записей с ошибкой добавления/обновления';
 
 CREATE TABLE file_processing_errors
 (
